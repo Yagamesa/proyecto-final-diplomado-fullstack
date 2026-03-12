@@ -9,22 +9,20 @@ const router = Router();
 
 console.log('🔧 users.route.js cargado correctamente');
 
-// Ruta de test (pública)
+// Ruta de test (pública - opcional)
 router.get('/test', (req, res) => {
     res.json({ message: 'Router funcionando' });
 });
 
-// POST /api/users - PÚBLICO (crear usuario)
-router.post('/', validate(createSchema), userController.create);
+// ✅ RUTAS PÚBLICAS (NO requieren token)
+router.post('/', validate(createSchema), userController.create); // Crear usuario
+router.get('/list/pagination', userController.listPagination);   // Paginación pública
 
-// ✅ RUTA DE PAGINACIÓN (debe ir ANTES de /:id)
-router.get('/list/pagination', authenticateToken, userController.listPagination);
-
-// Rutas protegidas (requieren token)
-router.get('/', authenticateToken, userController.get);
-router.get('/:id', authenticateToken, userController.find);
-router.put('/:id', authenticateToken, userController.update);
-router.patch('/:id', authenticateToken, userController.activateInactive);
-router.delete('/:id', authenticateToken, userController.eliminar);
+// 🔒 RUTAS PROTEGIDAS (SÍ requieren token)
+router.get('/', authenticateToken, userController.get);               // Listar todos
+router.get('/:id', authenticateToken, userController.find);           // Buscar por ID
+router.put('/:id', authenticateToken, userController.update);         // Actualizar
+router.patch('/:id', authenticateToken, userController.activateInactive); // Cambiar estado
+router.delete('/:id', authenticateToken, userController.eliminar);    // Eliminar
 
 export default router;
